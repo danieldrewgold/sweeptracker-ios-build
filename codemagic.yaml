@@ -1,0 +1,21 @@
+workflows:
+  ios-simulator-check:
+    name: SweepTracker unsigned iPhone simulator check
+    max_build_duration: 15
+    instance_type: mac_mini_m2
+    environment:
+      xcode: latest
+      node: 24
+    scripts:
+      - name: Unpack reviewed source and compile the iPhone target
+        script: |
+          set -euo pipefail
+          unzip -q sweeptracker-ios-source.zip -d source
+          source_dir="$(find "$CM_BUILD_DIR/source" -mindepth 1 -maxdepth 1 -type d -name 'sweeptracker-ios-source-*' -print -quit)"
+          test -n "$source_dir"
+          cd "$source_dir"
+          npm ci --no-audit --no-fund
+          bash mobile/scripts/ios-simulator-build.sh
+          ditto -c -k --sequesterRsrc --keepParent mobile/build/simulator/Build/Products/Debug-iphonesimulator/App.app "$CM_BUILD_DIR/SweepTracker-simulator.zip"
+    artifacts:
+      - SweepTracker-simulator.zip
