@@ -6,6 +6,9 @@ workflows:
     environment:
       xcode: latest
       node: 24
+      vars:
+        VITE_NATIVE_MAPKIT_TOKEN_URL: https://sweeptracker-native-maps.vercel.app/api/mapkit-token
+        VITE_NATIVE_QA: '1'
     scripts:
       - name: Unpack reviewed source and compile the iPhone target
         script: |
@@ -55,6 +58,8 @@ workflows:
         SWEEPTRACKER_APP_ID: nyc.sweeptracker.app
         APP_STORE_APPLE_ID: '6825615284'
         VITE_NATIVE_QA: '1'
+        SWEEPTRACKER_REQUIRE_MAPS: '1'
+        VITE_NATIVE_MAPKIT_TOKEN_URL: https://sweeptracker-native-maps.vercel.app/api/mapkit-token
     scripts:
       - name: Unpack reviewed source and build an internal-only signed app
         script: |

@@ -1,15 +1,11 @@
 # SweepTracker private iPhone builds
 
-This private repository is separate from the live website. Its reviewed source ZIP contains the isolated mobile target and shared React code. It excludes private keys, local environment files, dependencies, compiled output, Git history and research.
+This private repository is separate from the live website. The reviewed source ZIP excludes private keys, local environments, Git history, research, dependencies and compiled output. Source SHA-256: 567D75386B27D41A1BF9D77AA9B0723F6978E5703AD560DE4A5EC6349553B23F.
 
-The manual unsigned simulator workflow compiles the app, checks the device script syntax and captures the native iPhone simulator screen. The manual internal-device workflow requires the separately configured Apple signing certificate/profile and the connected SweepTracker TestFlight integration. Both use Mac mini M2 and a 15-minute cap. Run only within the personal free allowance; paid subscriptions and App Preview remain disabled.
+Daniel installed internal TestFlight version 1.0 (2) and reported Maps Retry. That binary had no Maps endpoint. This r5 source adds validated native HTTPS authorization, an explicit missing-configuration screen and a required-Maps device-build guard. Both manual workflows use only the public URL of the separate Maps service. No private key enters a build variable or app binary.
 
-Device builds are marked TestFlight Internal Only and uploaded to Apple for processing. App Store and external beta review submissions are disabled. Internal tester assignment is manual. No automatic push trigger, email publishing, other-app changes or public release is configured.
+The isolated maps-service folder is the Vercel project root. Its six files contain no app ZIP or analytics. The service is deployed disabled, without an Apple key, with a published 30/minute/IP edge rule. Owner hosting/key review and key entry remain pending. Do not run another build until service activation and sanitized endpoint checks pass. Actual native MapKit rendering and GPS still need verification; do not claim that this source alone fixes device authorization.
 
-Apple app identifier: nyc.sweeptracker.app. App Store Connect record: 6825615284.
+The manual workflows use Mac mini M2 with a 15-minute cap and included free quota only ($0). No automatic build trigger, paid subscription, email publishing or public release is configured. The device workflow exports TestFlight Internal Only and uploads only for Apple processing; public App Store and external beta review submissions are disabled. The Daniel QA internal group uses manual build assignment.
 
-Source ZIP SHA-256: 61101E89BD2C4EDD8776B738B3F54D484BE41AA8A1F652F290F1947816EE9299.
-
-The native Maps endpoint and RevenueCat products/pricing are still unconfigured. Internal QA can exercise its labeled notification delivery test without granting Pro. No physical iPhone, native Maps, real purchases or background reminder behavior has been verified yet. Read mobile/README.md after extracting the source for remaining release work.
-
-The r4 snapshot includes the non-secret Maps server helper required by the full app test suite. All 79 staged app tests pass against the installed lockfile dependencies. No application runtime behavior was changed by this packaging correction.
+Bundle identifier: nyc.sweeptracker.app. App Store record: 6825615284. Billing remains unconfigured. Internal QA retains the explicitly labeled notification test without granting Pro. Read mobile/README.md and mobile/docs/native-maps-setup-2026-10-23.md after extraction. Existing website repository, analytics and sweepData.json remain unchanged and unpushed.
