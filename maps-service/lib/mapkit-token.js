@@ -54,7 +54,7 @@ export function createNativeMapsHandler(env, now = () => Date.now()) {
             // Apple requires an origin for mapkit_js tokens. The packaged WKWebView
             // uses capacitor://localhost; pin its exact serialized request origin.
             // Confirm Apple's authorization from that WebView before distributing.
-            const unsigned = `${encode({ alg: 'ES256', kid: configuration.id, typ: 'JWT' })}.${encode({ iss: configuration.team, iat: seconds, exp: expiresAt, scope: 'mapkit_js', origin: 'http://localhost:5186' })}`;
+            const unsigned = `${encode({ alg: 'ES256', kid: configuration.id, typ: 'JWT' })}.${encode({ iss: configuration.team, iat: seconds, exp: expiresAt, scope: 'mapkit_js', origin: 'capacitor://localhost' })}`;
             const signature = sign('sha256', Buffer.from(unsigned), { key: configuration.key, dsaEncoding: 'ieee-p1363' }).toString('base64url');
             cached = { token: `${unsigned}.${signature}`, expiresAt };
             return reply(200, cached);
