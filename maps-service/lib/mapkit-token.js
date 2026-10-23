@@ -1,6 +1,11 @@
 import { createPrivateKey, sign } from 'node:crypto';
 const headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
 const reply = (status, value) => new Response(JSON.stringify(value), { status, headers });
+const unavailable = (setting) => reply(503, {
+    error: 'Native Maps authorization is unavailable',
+    // Identify only the configuration field. Never include its value or crypto errors.
+    ...(setting ? { setting } : {}),
+});
 /** Separate native service. Not mounted by or deployed with the website. */
 export function createNativeMapsHandler(env, now = () => Date.now()) {
     let configuration = null;
@@ -14,7 +19,7 @@ export function createNativeMapsHandler(env, now = () => Date.now()) {
         // behind an edge rate limit; this process-local budget is additional only.
         if (request.headers.get('x-sweeptracker-app') !== 'mapkit-native' || request.headers.has('origin') || request.headers.has('sec-fetch-site'))
             return reply(403, { error: 'Request not allowed' });
-        if (env.MAPKIT_NATIVE_ENABLED !== 'true')
+        if (env.MAPKIT_NATIVE_ENABLED?.trim() !== 'true')
             return reply(503, { error: 'Native Maps service is not configured' });
         const minute = Math.floor(now() / 60000);
         if (minute !== bucket) {
@@ -25,12 +30,20 @@ export function createNativeMapsHandler(env, now = () => Date.now()) {
             return reply(429, { error: 'Try again shortly' });
         try {
             if (!configuration) {
-                const team = env.APPLE_TEAM_ID ?? '', id = env.MAPKIT_KEY_ID ?? '';
-                if (!/^[A-Z0-9]{10}$/.test(team) || !/^[A-Z0-9]{10}$/.test(id) || !env.MAPKIT_PRIVATE_KEY)
-                    throw new Error('Configuration');
-                const key = createPrivateKey(env.MAPKIT_PRIVATE_KEY.replace(/\\n/g, '\n'));
+                const team = env.APPLE_TEAM_ID?.trim() ?? '', id = env.MAPKIT_KEY_ID?.trim() ?? '';
+                if (!/^[A-Z0-9]{10}$/.test(team))
+                    return unavailable('APPLE_TEAM_ID');
+                if (!/^[A-Z0-9]{10}$/.test(id))
+                    return unavailable('MAPKIT_KEY_ID');
+                let key;
+                try {
+                    key = createPrivateKey((env.MAPKIT_PRIVATE_KEY ?? '').replace(/\\r\\n/g, '\n').replace(/\\n/g, '\n').trim());
+                }
+                catch {
+                    return unavailable('MAPKIT_PRIVATE_KEY');
+                }
                 if (key.asymmetricKeyType !== 'ec' || key.asymmetricKeyDetails?.namedCurve !== 'prime256v1')
-                    throw new Error('Configuration');
+                    return unavailable('MAPKIT_PRIVATE_KEY');
                 configuration = { key, team, id };
             }
             const seconds = Math.floor(now() / 1000);
@@ -47,7 +60,7 @@ export function createNativeMapsHandler(env, now = () => Date.now()) {
             return reply(200, cached);
         }
         catch {
-            return reply(503, { error: 'Native Maps authorization is unavailable' });
+            return unavailable();
         }
     };
 }
