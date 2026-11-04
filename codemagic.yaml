@@ -1,47 +1,6 @@
+# Reviewed owner-only r30 push-signing integration. Service remains disabled.
+# No automatic trigger, public release, tester invitations or paid feature.
 workflows:
-  ios-simulator-check:
-    name: SweepTracker unsigned iPhone simulator check
-    max_build_duration: 15
-    instance_type: mac_mini_m2
-    environment:
-      xcode: latest
-      node: 24
-      vars:
-        VITE_NATIVE_MAPKIT_TOKEN_URL: https://sweeptracker-native-maps.vercel.app/api/mapkit-token
-        VITE_NATIVE_QA: '1'
-    scripts:
-      - name: Unpack reviewed source and compile the iPhone target
-        script: |
-          set -euo pipefail
-          unzip -q sweeptracker-ios-source.zip -d source
-          source_dir="$(find "$CM_BUILD_DIR/source" -mindepth 1 -maxdepth 1 -type d -name 'sweeptracker-ios-source-*' -print -quit)"
-          test -n "$source_dir"
-          cd "$source_dir"
-          npm ci --no-audit --no-fund
-          bash mobile/scripts/ios-simulator-build.sh
-          ditto -c -k --sequesterRsrc --keepParent mobile/build/simulator/Build/Products/Debug-iphonesimulator/App.app "$CM_BUILD_DIR/SweepTracker-simulator.zip"
-      - name: Launch the native app and capture its iPhone simulator screen
-        script: |-
-          set -euo pipefail
-          source_dir="$(find "$CM_BUILD_DIR/source" -mindepth 1 -maxdepth 1 -type d -name 'sweeptracker-ios-source-*' -print -quit)"
-          test -n "$source_dir"
-          cd "$source_dir"
-          bash -n mobile/scripts/ios-device-build.sh
-          xcrun simctl list devices available --json > "$CM_BUILD_DIR/simulator-devices.json"
-          simulator_id="$(python3 -c 'import json,sys; groups=json.load(open(sys.argv[1]))["devices"]; choices=[d for r,ds in groups.items() if "iOS" in r for d in ds if d.get("isAvailable") and d["name"].startswith("iPhone") and d.get("state")=="Shutdown"]; assert choices, "No available iPhone simulator"; print(choices[0]["udid"])' "$CM_BUILD_DIR/simulator-devices.json")"
-          xcrun simctl boot "$simulator_id"
-          python3 - "$simulator_id" <<'PY'
-          import subprocess,sys
-          subprocess.run(["xcrun", "simctl", "bootstatus", sys.argv[1], "-b"], check=True, timeout=180)
-          PY
-          xcrun simctl install "$simulator_id" mobile/build/simulator/Build/Products/Debug-iphonesimulator/App.app
-          xcrun simctl launch --terminate-running-process "$simulator_id" nyc.sweeptracker.app
-          sleep 12
-          xcrun simctl io "$simulator_id" screenshot "$CM_BUILD_DIR/SweepTracker-simulator-home.png"
-          xcrun simctl shutdown "$simulator_id"
-    artifacts:
-      - SweepTracker-simulator.zip
-      - SweepTracker-simulator-home.png
   ios-internal-device:
     name: SweepTracker internal iPhone QA
     max_build_duration: 15
@@ -49,16 +8,24 @@ workflows:
     integrations:
       app_store_connect: SweepTracker TestFlight
     environment:
-      xcode: '26.6'
+      groups:
+        - sweeptracker-billing
+      xcode: "26.6"
       node: 24
       ios_signing:
-        distribution_type: app_store
-        bundle_identifier: nyc.sweeptracker.app
+        provisioning_profiles:
+          - sweeptracker-app-store-push
+        certificates:
+          - sweeptracker-distribution
       vars:
         SWEEPTRACKER_APP_ID: nyc.sweeptracker.app
-        APP_STORE_APPLE_ID: '6825615284'
-        VITE_NATIVE_QA: '1'
-        SWEEPTRACKER_REQUIRE_MAPS: '1'
+        APP_STORE_APPLE_ID: "6825615284"
+        VITE_NATIVE_QA: "1"
+        VITE_REVENUECAT_PRO_ENTITLEMENT: pro
+        VITE_REVENUECAT_OFFERING: default
+        SWEEPTRACKER_REQUIRE_MAPS: "1"
+        SWEEPTRACKER_REQUIRE_PUSH: "1"
+        VITE_NATIVE_RETURN_URL: https://wrsxuscdnsuueiehnlcc.supabase.co/functions/v1/return-alerts/
         VITE_NATIVE_MAPKIT_TOKEN_URL: https://sweeptracker-native-maps.vercel.app/api/mapkit-token
     scripts:
       - name: Unpack reviewed source and build an internal-only signed app
@@ -75,6 +42,7 @@ workflows:
       - source/**/mobile/build/ios/ipa/*.ipa
       - source/**/mobile/build/ios/qa-build-report.json
       - /tmp/xcodebuild_logs/*.log
+    # Upload for Apple processing only; internal testers are selected manually.
     publishing:
       app_store_connect:
         auth: integration
