@@ -48,3 +48,31 @@ workflows:
         auth: integration
         submit_to_testflight: false
         submit_to_app_store: false
+  ios-store-captures:
+    name: SweepTracker actual iPhone listing captures
+    max_build_duration: 20
+    instance_type: mac_mini_m2
+    environment:
+      groups:
+        - sweeptracker-billing
+      xcode: "26.6"
+      node: 24
+      vars:
+        VITE_NATIVE_QA: "1"
+        VITE_REVENUECAT_PRO_ENTITLEMENT: pro
+        VITE_REVENUECAT_OFFERING: default
+        VITE_NATIVE_RETURN_URL: https://wrsxuscdnsuueiehnlcc.supabase.co/functions/v1/return-alerts/
+        VITE_NATIVE_MAPKIT_TOKEN_URL: https://sweeptracker-native-maps.vercel.app/api/mapkit-token
+    scripts:
+      - name: Compile unchanged source and capture its real iPhone interface
+        script: |
+          set -euo pipefail
+          unzip -q store-capture-tools.zip -d store-capture-tools
+          bash store-capture-tools/capture.sh
+    artifacts:
+      - store-capture-results.zip
+      - store-capture-output/**/*.png
+      - store-capture-output/**/*.json
+      - store-capture-output/**/*.log
+      - store-capture-output/**/*.txt
+    # Deliberately no signing integration, IPA export, publishing or triggers.
