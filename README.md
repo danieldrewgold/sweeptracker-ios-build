@@ -1,7 +1,7 @@
 # SweepTracker private iPhone builds
 
-November 17, 2026: owner-approved continuing current-spot reminder pilot. Preserve the verified local interval and use the signed Supabase service only after the acknowledged cutoff. Original-curb return watches stay independent. Reuse existing Smart Move By and clock settings, verified Pro access and encrypted APNs identity. Current-spot data connection approved for one iPhone and $0; no public release or new tester.
+November 17, 2026: approved block-history loading fix. Publish basic ticket facts independently of later-ticket analysis, warm installed history after first paint, and reuse known block facts immediately. Preserve layout, city cache freshness, datasets, recommendation math and existing reminder ownership.
 
-398 exact-staged tests, strict TypeScript, focused lint, production builds, actual PostgreSQL checks and 256 unchanged default-planner comparisons pass. Native Swift compilation, device handoff and real continuing-reminder delivery remain to verify. Existing original-curb remote connection test was received and both return switches work. No analytics, historical dataset, website or original-repository changes are shipped. Icon assets are inspected as a diagnostic artifact.
+405 exact-staged tests, strict TypeScript, focused lint and production compilation pass. Compared with delivered build 40: 129 bundled fact lookups, 256 reminder plans and 50 settled return outputs are unchanged. Installed iPhone speed acceptance follows delivery. The existing one-iPhone current-spot pilot remains enabled; ongoing reminder device acceptance remains pending. No analytics, website, original-repository push, public release or new tester.
 
-Source SHA256: 78cd8fd39db6261d6b0e8efbb2244c9ce34d1a9bffe192c86fe057b8684f4887.
+Source SHA256: 6be158a6f758f2b0179c33551f8760468849f8732b0b7ccdbd1622fe539501d0.
