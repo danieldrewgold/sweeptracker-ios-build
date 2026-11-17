@@ -1,4 +1,4 @@
-# Reviewed owner-only r30 push-signing integration. Service remains disabled.
+# Reviewed owner-only continuing-reminder pilot, November 17, 2026.
 # No automatic trigger, public release, tester invitations or paid feature.
 workflows:
   ios-internal-device:
@@ -21,6 +21,7 @@ workflows:
         SWEEPTRACKER_APP_ID: nyc.sweeptracker.app
         APP_STORE_APPLE_ID: "6825615284"
         VITE_NATIVE_QA: "1"
+        VITE_NATIVE_CONTINUING_REMINDERS_ENABLED: "1"
         VITE_REVENUECAT_PRO_ENTITLEMENT: pro
         VITE_REVENUECAT_OFFERING: default
         SWEEPTRACKER_REQUIRE_MAPS: "1"
@@ -38,9 +39,14 @@ workflows:
           npm ci --no-audit --no-fund
           npm test
           bash mobile/scripts/ios-device-build.sh
+          app_dir="$(find mobile/build/ios -type d -name App.app -print -quit)"
+          if [ -n "$app_dir" ] && [ -f "$app_dir/Assets.car" ]; then
+            xcrun --sdk iphoneos assetutil --info "$app_dir/Assets.car" > mobile/build/ios/app-icon-catalog.json
+          fi
     artifacts:
       - source/**/mobile/build/ios/ipa/*.ipa
       - source/**/mobile/build/ios/qa-build-report.json
+      - source/**/mobile/build/ios/app-icon-catalog.json
       - /tmp/xcodebuild_logs/*.log
     # Upload for Apple processing only; internal testers are selected manually.
     publishing:

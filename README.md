@@ -1,7 +1,7 @@
 # SweepTracker private iPhone builds
 
-November 16, 2026: missed-sweep display repair, based on delivered build 38. After the last verified relevant ASP window plus 30 minutes, a fresh no-visit check says Sweeper did not come today, with the actual posted end and No sweep detected. Before then, Not swept yet retains the usual historical time. Preserve recorded-visit and nearby ETA precedence, suspensions/off-days and separate stale/failed/unknown states. All numerical Move By/return calculations, original notification planner, saved preferences, both datasets, website and analytics remain unchanged.
+November 17, 2026: owner-approved continuing current-spot reminder pilot. Preserve the verified local interval and use the signed Supabase service only after the acknowledged cutoff. Original-curb return watches stay independent. Reuse existing Smart Move By and clock settings, verified Pro access and encrypted APNs identity. Current-spot data connection approved for one iPhone and $0; no public release or new tester.
 
-376 exact-staged tests, strict TypeScript, focused lint and production mobile build pass. Six scoped changed files (one production source file, focused tests and handoff). No redesign or new data. Existing owner-only Daniel QA TestFlight workflow with free quota, no new invitation/public release. Background return readiness remains false until the owner receives the actual locked-phone remote test.
+398 exact-staged tests, strict TypeScript, focused lint, production builds, actual PostgreSQL checks and 256 unchanged default-planner comparisons pass. Native Swift compilation, device handoff and real continuing-reminder delivery remain to verify. Existing original-curb remote connection test was received and both return switches work. No analytics, historical dataset, website or original-repository changes are shipped. Icon assets are inspected as a diagnostic artifact.
 
-Source SHA256: aac666b9917a08503afe4991aa766b2050b9df6aff0b76e19fac900ca91b03a3.
+Source SHA256: 78cd8fd39db6261d6b0e8efbb2244c9ce34d1a9bffe192c86fe057b8684f4887.
