@@ -1,7 +1,5 @@
 # SweepTracker private iPhone builds
 
-November 17, 2026: approved block-history loading fix. Publish basic ticket facts independently of later-ticket analysis, warm installed history after first paint, and reuse known block facts immediately. Preserve layout, city cache freshness, datasets, recommendation math and existing reminder ownership.
+November 18, 2026: owner-approved missed-alert repair based on delivered build 41 plus the deployed one-phone queue repair. Retain verified annual-calendar coverage on refresh failure, expose blocked planning, register saved-curb sweeper passage while still parked, and preserve pre-expiry night-before notices by send time. Preserve fixed ownership, reminder choices, Smart Move By math, head-back move semantics, design and datasets. 420 tests, strict types, focused lint, mobile build and disposable PostgreSQL incident checks pass. The live one-phone service now has the actual November 18 8 PM Night before notice queued. Physical dated delivery remains pending. No website, analytics, original-repository push, new tester or public release.
 
-405 exact-staged tests, strict TypeScript, focused lint and production compilation pass. Compared with delivered build 40: 129 bundled fact lookups, 256 reminder plans and 50 settled return outputs are unchanged. Installed iPhone speed acceptance follows delivery. The existing one-iPhone current-spot pilot remains enabled; ongoing reminder device acceptance remains pending. No analytics, website, original-repository push, public release or new tester.
-
-Source SHA256: 6be158a6f758f2b0179c33551f8760468849f8732b0b7ccdbd1622fe539501d0.
+Source SHA256: 92d3e095beb03434f621165c040f13e185bf5430a2ffcf26b5a94cb0a67aea7a
