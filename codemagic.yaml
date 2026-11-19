@@ -54,3 +54,93 @@ workflows:
         auth: integration
         submit_to_testflight: false
         submit_to_app_store: false
+
+  ios-audit-simulator:
+    name: SweepTracker 44 remote audit simulator
+    max_build_duration: 20
+    instance_type: mac_mini_m2
+    environment:
+      groups:
+        - sweeptracker-billing
+      xcode: "26.6"
+      node: 24
+      vars:
+        SWEEPTRACKER_APP_ID: nyc.sweeptracker.app
+        VITE_NATIVE_QA: "1"
+        VITE_NATIVE_CONTINUING_REMINDERS_ENABLED: "1"
+        VITE_REVENUECAT_PRO_ENTITLEMENT: pro
+        VITE_REVENUECAT_OFFERING: default
+        VITE_NATIVE_RETURN_URL: https://wrsxuscdnsuueiehnlcc.supabase.co/functions/v1/return-alerts/
+        VITE_NATIVE_MAPKIT_TOKEN_URL: https://sweeptracker-native-maps.vercel.app/api/mapkit-token
+    scripts:
+      - name: Verify and compile exact delivered 44 for iOS Simulator
+        script: |
+          set -euo pipefail
+          echo "64529508cd164114caaa90dcb707bfc52742de60b9647339ddb1e7bae79feac1  sweeptracker-ios-source.zip" | shasum -a 256 -c -
+          unzip -q sweeptracker-ios-source.zip -d source
+          source_dir="$(find "$CM_BUILD_DIR/source" -mindepth 1 -maxdepth 1 -type d -name 'sweeptracker-ios-source-*' -print -quit)"
+          test -n "$source_dir"
+          cd "$source_dir"
+          npm ci --no-audit --no-fund
+          npm test
+          cd mobile
+          npm ci --no-audit --no-fund
+          npm run check
+          npm test
+          npm run build
+          npm run sync
+          mkdir -p build/audit
+          xcodebuild -project ios/App/App.xcodeproj -scheme App \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -configuration Release -derivedDataPath build/audit-simulator \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO \
+            CURRENT_PROJECT_VERSION=44 MARKETING_VERSION=1.0 build \
+            > build/audit/xcodebuild.log 2>&1 || { tail -n 100 build/audit/xcodebuild.log; exit 1; }
+          app_path="$PWD/build/audit-simulator/Build/Products/Release-iphonesimulator/App.app"
+          test -f "$app_path/Info.plist"
+          xcrun vtool -show-build "$app_path/App" > build/audit/macho-platform.txt
+          grep -q IOSSIMULATOR build/audit/macho-platform.txt
+          ditto -c -k --sequesterRsrc --keepParent "$app_path" "$CM_BUILD_DIR/SweepTracker-44-simulator.zip"
+          shasum -a 256 "$CM_BUILD_DIR/SweepTracker-44-simulator.zip" > "$CM_BUILD_DIR/simulator-sha256.txt"
+          python3 - "$app_path" "$CM_BUILD_DIR" <<'PY'
+          import hashlib, json, os, pathlib, plistlib, sys
+          app, out = map(pathlib.Path, sys.argv[1:])
+          info = plistlib.loads((app / 'Info.plist').read_bytes())
+          public = app / 'public'
+          assets = {str(p.relative_to(public)): hashlib.sha256(p.read_bytes()).hexdigest() for p in public.rglob('*') if p.is_file()}
+          report = {'sourceBuild': '1.0 (44)', 'sourceZipSha256': '64529508cd164114caaa90dcb707bfc52742de60b9647339ddb1e7bae79feac1', 'privateCommit': os.environ.get('CM_COMMIT'), 'bundleId': info['CFBundleIdentifier'], 'version': info['CFBundleShortVersionString'], 'build': info['CFBundleVersion'], 'platforms': info.get('CFBundleSupportedPlatforms'), 'minimumOS': info.get('MinimumOSVersion'), 'sameAppSource': True, 'appSourceChanges': False, 'storeSandboxOnly': True, 'publicAssetHashes': assets}
+          assert report['bundleId'] == 'nyc.sweeptracker.app' and report['build'] == '44'
+          assert report['platforms'] == ['iPhoneSimulator']
+          (out / 'simulator-build-report.json').write_text(json.dumps(report, indent=2))
+          PY
+      - name: Launch the actual app in the cloud iPhone simulator
+        script: |
+          set -euo pipefail
+          app_path="$(find "$CM_BUILD_DIR/source" -path '*/Release-iphonesimulator/App.app' -type d -print -quit)"
+          test -n "$app_path"
+          xcrun simctl list devices available --json > "$CM_BUILD_DIR/simulator-devices.json"
+          simulator_id="$(python3 - "$CM_BUILD_DIR/simulator-devices.json" <<'PY'
+          import json, re, sys
+          devices = json.load(open(sys.argv[1]))['devices']
+          choices = [(tuple(map(int, re.findall(r'\d+', runtime))), d['udid']) for runtime, entries in devices.items() if 'iOS' in runtime for d in entries if d.get('isAvailable') and d['name'].startswith('iPhone')]
+          assert choices, 'No available iPhone simulator'
+          print(max(choices)[1])
+          PY
+          )"
+          xcrun simctl boot "$simulator_id"
+          xcrun simctl bootstatus "$simulator_id" -b
+          xcrun simctl install "$simulator_id" "$app_path"
+          xcrun simctl launch "$simulator_id" nyc.sweeptracker.app > "$CM_BUILD_DIR/simulator-launch.txt"
+          sleep 8
+          xcrun simctl io "$simulator_id" screenshot "$CM_BUILD_DIR/simulator-first-launch.png"
+          xcrun simctl shutdown "$simulator_id"
+    artifacts:
+      - SweepTracker-44-simulator.zip
+      - simulator-sha256.txt
+      - simulator-build-report.json
+      - simulator-first-launch.png
+      - simulator-launch.txt
+      - simulator-devices.json
+      - source/**/mobile/build/audit/*.txt
+      - source/**/mobile/build/audit/*.log
+    # No signing integration, App Store publishing, automatic triggers or paid tier.
