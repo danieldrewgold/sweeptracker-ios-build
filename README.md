@@ -1,5 +1,7 @@
 # SweepTracker private iPhone builds
 
-November 18, 2026: owner-approved notification wording refinement from delivered build 43. Remove the two defensive sentences and parenthetical estimate wording; use Tickets usually around for the unchanged range; add existing complete cross streets; explicitly label posted ASP starts and ends. One shared native/server formatter. All 429 tests, strict types, focused lint and mobile build pass. 2,304 comparisons preserve every scheduling field across 19,312 jobs. No recommendation values, timestamps, scheduling, preferences, screens, sources, datasets, access or scheduler changes. Existing one-phone free service and owner-only TestFlight workflow only. No public release or new invitations.
+December 4, 2026: reviewed app UX/reliability update based on delivered build 44. Fixes the five-minute Map recommendation buffer, curb/timeline and recorded-sweep consistency, saved-car predictive timing, reminder draft/original-curb flow, truthful reminder state, plan retry/inline restore, selected-block nearby search, spot replacement and safe-area confirmation. Preserves the prior Map Share/More header, with no new Viewing/Both sides control.
 
-Source SHA256: 64529508cd164114caaa90dcb707bfc52742de60b9647339ddb1e7bae79feac1
+All 459 exact-candidate tests, strict mobile types, focused lint and the actual mobile build pass. Includes previously prepared flag-gated usage hooks and privacy controls, with collection still disabled. No historical dataset, notification scheduling, service/key, original website or public-release changes. Existing owner-only TestFlight workflow and free build quota only.
+
+Source SHA256: 34441164abbc81f1fff6fef391a2711a274bf09453152fcccc1908ba3ee00613
