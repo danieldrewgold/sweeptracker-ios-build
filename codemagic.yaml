@@ -1,53 +1,4 @@
-# Reviewed owner-only r30 push-signing integration. Service remains disabled.
-# No automatic trigger, public release, tester invitations or paid feature.
 workflows:
-  ios-internal-device:
-    name: SweepTracker internal iPhone QA
-    max_build_duration: 15
-    instance_type: mac_mini_m2
-    integrations:
-      app_store_connect: SweepTracker TestFlight
-    environment:
-      groups:
-        - sweeptracker-billing
-      xcode: "26.6"
-      node: 24
-      ios_signing:
-        provisioning_profiles:
-          - sweeptracker-app-store-push
-        certificates:
-          - sweeptracker-distribution
-      vars:
-        SWEEPTRACKER_APP_ID: nyc.sweeptracker.app
-        APP_STORE_APPLE_ID: "6825615284"
-        VITE_NATIVE_QA: "1"
-        VITE_REVENUECAT_PRO_ENTITLEMENT: pro
-        VITE_REVENUECAT_OFFERING: default
-        SWEEPTRACKER_REQUIRE_MAPS: "1"
-        SWEEPTRACKER_REQUIRE_PUSH: "1"
-        VITE_NATIVE_RETURN_URL: https://wrsxuscdnsuueiehnlcc.supabase.co/functions/v1/return-alerts/
-        VITE_NATIVE_MAPKIT_TOKEN_URL: https://sweeptracker-native-maps.vercel.app/api/mapkit-token
-    scripts:
-      - name: Unpack reviewed source and build an internal-only signed app
-        script: |
-          set -euo pipefail
-          unzip -q sweeptracker-ios-source.zip -d source
-          source_dir="$(find "$CM_BUILD_DIR/source" -mindepth 1 -maxdepth 1 -type d -name 'sweeptracker-ios-source-*' -print -quit)"
-          test -n "$source_dir"
-          cd "$source_dir"
-          npm ci --no-audit --no-fund
-          npm test
-          bash mobile/scripts/ios-device-build.sh
-    artifacts:
-      - source/**/mobile/build/ios/ipa/*.ipa
-      - source/**/mobile/build/ios/qa-build-report.json
-      - /tmp/xcodebuild_logs/*.log
-    # Upload for Apple processing only; internal testers are selected manually.
-    publishing:
-      app_store_connect:
-        auth: integration
-        submit_to_testflight: false
-        submit_to_app_store: false
   ios-store-captures:
     name: SweepTracker actual iPhone listing captures
     max_build_duration: 20
@@ -58,7 +9,8 @@ workflows:
       xcode: "26.6"
       node: 24
       vars:
-        VITE_NATIVE_QA: "1"
+        VITE_NATIVE_QA: "0"
+        VITE_NATIVE_CONTINUING_REMINDERS_ENABLED: "1"
         VITE_REVENUECAT_PRO_ENTITLEMENT: pro
         VITE_REVENUECAT_OFFERING: default
         VITE_NATIVE_RETURN_URL: https://wrsxuscdnsuueiehnlcc.supabase.co/functions/v1/return-alerts/
