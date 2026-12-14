@@ -54,3 +54,62 @@ workflows:
         auth: integration
         submit_to_testflight: false
         submit_to_app_store: false
+  ios-app-store:
+    name: SweepTracker App Store distribution
+    max_build_duration: 15
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: SweepTracker TestFlight
+    environment:
+      groups:
+        - sweeptracker-billing
+      xcode: "26.6"
+      node: 24
+      ios_signing:
+        provisioning_profiles:
+          - sweeptracker-app-store-push
+        certificates:
+          - sweeptracker-distribution
+      vars:
+        SWEEPTRACKER_APP_ID: nyc.sweeptracker.app
+        APP_STORE_APPLE_ID: "6825615284"
+        SWEEPTRACKER_BUILD_CHANNEL: app-store
+        VITE_NATIVE_QA: "0"
+        VITE_NATIVE_TERMS_URL: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+        VITE_NATIVE_CONTINUING_REMINDERS_ENABLED: "1"
+        VITE_REVENUECAT_PRO_ENTITLEMENT: pro
+        VITE_REVENUECAT_OFFERING: default
+        SWEEPTRACKER_REQUIRE_MAPS: "1"
+        SWEEPTRACKER_REQUIRE_PUSH: "1"
+        VITE_NATIVE_RETURN_URL: https://wrsxuscdnsuueiehnlcc.supabase.co/functions/v1/return-alerts/
+        VITE_NATIVE_MAPKIT_TOKEN_URL: https://sweeptracker-native-maps.vercel.app/api/mapkit-token
+    scripts:
+      - name: Unpack reviewed source and build a signed distribution app
+        script: |
+          set -euo pipefail
+          : "${VITE_NATIVE_PRIVACY_URL:?Configure the public privacy URL in sweeptracker-billing}"
+          echo "cd409b6a698f16ee7a473d291b7db09241e358aceb2b44dc59406ab84113a77f  sweeptracker-ios-source.zip" | shasum -a 256 -c -
+          unzip -q sweeptracker-ios-source.zip -d source
+          source_dir="$(find "$CM_BUILD_DIR/source" -mindepth 1 -maxdepth 1 -type d -name 'sweeptracker-ios-source-*' -print -quit)"
+          test -n "$source_dir"
+          cd "$source_dir"
+          npm ci --no-audit --no-fund
+          npm test
+          bash mobile/scripts/ios-device-build.sh
+          node -e "const r=require('./mobile/build/ios/qa-build-report.json');if(r.internalOnly!==false||!r.pushConfigured||!r.billingConfigured||!r.mapsConfigured)process.exit(1)"
+          plutil -extract testFlightInternalTestingOnly raw -o - mobile/build/ios/export_options.plist | grep -qx false
+          app_dir="$(find mobile/build/ios -type d -name App.app -print -quit)"
+          if [ -n "$app_dir" ] && [ -f "$app_dir/Assets.car" ]; then
+            xcrun --sdk iphoneos assetutil --info "$app_dir/Assets.car" > mobile/build/ios/app-icon-catalog.json
+          fi
+    artifacts:
+      - source/**/mobile/build/ios/ipa/*.ipa
+      - source/**/mobile/build/ios/qa-build-report.json
+      - source/**/mobile/build/ios/app-icon-catalog.json
+      - /tmp/xcodebuild_logs/*.log
+    # Upload for Apple processing only; manual App Review submission.
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: false
+        submit_to_app_store: false
