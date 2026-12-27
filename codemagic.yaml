@@ -75,6 +75,8 @@ workflows:
         APP_STORE_APPLE_ID: "6825615284"
         SWEEPTRACKER_BUILD_CHANNEL: app-store
         VITE_NATIVE_QA: "0"
+        VITE_NATIVE_ANALYTICS_ENABLED: "1"
+        VITE_NATIVE_ANALYTICS_URL: https://cvxpkzhgtfypklkvyona.supabase.co/functions/v1/usage-events
         VITE_NATIVE_PRIVACY_URL: https://sweeptracker.nyc/app-privacy.html
         VITE_NATIVE_TERMS_URL: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
         VITE_NATIVE_CONTINUING_REMINDERS_ENABLED: "1"
@@ -89,7 +91,7 @@ workflows:
         script: |
           set -euo pipefail
           : "${VITE_NATIVE_PRIVACY_URL:?Configure the public privacy URL in sweeptracker-billing}"
-          echo "cd409b6a698f16ee7a473d291b7db09241e358aceb2b44dc59406ab84113a77f  sweeptracker-ios-source.zip" | shasum -a 256 -c -
+          echo "c41bb35a866bcb21a3a7968e91f5f81bf1cfc5e73a7723b8a88f67c243410e5a  sweeptracker-ios-source.zip" | shasum -a 256 -c -
           unzip -q sweeptracker-ios-source.zip -d source
           source_dir="$(find "$CM_BUILD_DIR/source" -mindepth 1 -maxdepth 1 -type d -name 'sweeptracker-ios-source-*' -print -quit)"
           test -n "$source_dir"
