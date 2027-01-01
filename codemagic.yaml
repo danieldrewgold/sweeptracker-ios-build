@@ -91,7 +91,7 @@ workflows:
         script: |
           set -euo pipefail
           : "${VITE_NATIVE_PRIVACY_URL:?Configure the public privacy URL in sweeptracker-billing}"
-          echo "1ef03a4e534471bffb12886b9fdce1a1ea46f1e9dee570e3861f70f236f38ecd  sweeptracker-ios-source.zip" | shasum -a 256 -c -
+          echo "6b835a537bc244de89c8f0c2e444b7c519ebc116a6d0e8aa078c802ff35c6316  sweeptracker-ios-source.zip" | shasum -a 256 -c -
           unzip -q sweeptracker-ios-source.zip -d source
           source_dir="$(find "$CM_BUILD_DIR/source" -mindepth 1 -maxdepth 1 -type d -name 'sweeptracker-ios-source-*' -print -quit)"
           test -n "$source_dir"

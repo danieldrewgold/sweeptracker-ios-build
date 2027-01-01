@@ -6,4 +6,4 @@ SweepTracker offers NYC street-cleaning and alternate-side parking (ASP) alerts.
 
 ## Build snapshot
 
-SweepTracker 1.0.2. Run ios-app-store for App Store processing only. No tester distribution. Archive SHA-256 1ef03a4e534471bffb12886b9fdce1a1ea46f1e9dee570e3861f70f236f38ecd
+SweepTracker 1.0.2. Run ios-app-store for App Store processing only. No tester distribution. Archive SHA-256 6b835a537bc244de89c8f0c2e444b7c519ebc116a6d0e8aa078c802ff35c6316
