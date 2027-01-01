@@ -91,7 +91,7 @@ workflows:
         script: |
           set -euo pipefail
           : "${VITE_NATIVE_PRIVACY_URL:?Configure the public privacy URL in sweeptracker-billing}"
-          echo "6b835a537bc244de89c8f0c2e444b7c519ebc116a6d0e8aa078c802ff35c6316  sweeptracker-ios-source.zip" | shasum -a 256 -c -
+          echo "2ecb1d9f6960e0c1eb2b43afbf46efb17dfe9886dc48935428079297c2873b34  sweeptracker-ios-source.zip" | shasum -a 256 -c -
           unzip -q sweeptracker-ios-source.zip -d source
           source_dir="$(find "$CM_BUILD_DIR/source" -mindepth 1 -maxdepth 1 -type d -name 'sweeptracker-ios-source-*' -print -quit)"
           test -n "$source_dir"
@@ -116,3 +116,38 @@ workflows:
         auth: integration
         submit_to_testflight: false
         submit_to_app_store: false
+# App Store screenshot job, run manually and independently of uploads.
+  ios-store-captures:
+    name: SweepTracker iPhone and iPad screenshots
+    max_build_duration: 30
+    instance_type: mac_mini_m2
+    environment:
+      groups:
+        - sweeptracker-billing
+      xcode: "26.6"
+      node: 24
+      vars:
+        VITE_NATIVE_QA: "0"
+        VITE_NATIVE_ANALYTICS_ENABLED: "0"
+        VITE_NATIVE_PRIVACY_URL: https://sweeptracker.nyc/app-privacy.html
+        VITE_NATIVE_TERMS_URL: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+        VITE_NATIVE_CONTINUING_REMINDERS_ENABLED: "1"
+        VITE_REVENUECAT_PRO_ENTITLEMENT: pro
+        VITE_REVENUECAT_OFFERING: default
+        VITE_NATIVE_RETURN_URL: https://wrsxuscdnsuueiehnlcc.supabase.co/functions/v1/return-alerts/
+        VITE_NATIVE_MAPKIT_TOKEN_URL: https://sweeptracker-native-maps.vercel.app/api/mapkit-token
+    scripts:
+      - name: Validate source and run isolated unsigned simulator captures
+        script: |
+          set -euo pipefail
+          echo "2ecb1d9f6960e0c1eb2b43afbf46efb17dfe9886dc48935428079297c2873b34  sweeptracker-ios-source.zip" | shasum -a 256 -c -
+          echo "89518b83070fb48105e77c7722a189a3a20f0c2b1384f3fac59e44f63bb56773  store-capture-tools.zip" | shasum -a 256 -c -
+          unzip -q store-capture-tools.zip -d store-capture-tools
+          bash store-capture-tools/capture.sh
+    artifacts:
+      - store-capture-results.zip
+      - store-capture-output/iphone/iphone/*.png
+      - store-capture-output/ipad/ipad/*.png
+      - store-capture-output/*/capture-report.json
+      - store-capture-output/*/status.txt
+      - store-capture-output/source-sha256.txt
